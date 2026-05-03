@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Traitement — {{ demande.reference }}{% endblock %}
+{% block extra_css %}
+<style>
+.proc-step{display:flex;align-items:center;gap:0.85rem;padding:0.75rem 1rem;border-radius:10px;border:1px solid var(--g100);background:var(--g50);margin-bottom:0.6rem;transition:all 0.3s;}
+.proc-step.active{border-color:var(--sky);background:var(--lb);}
+.proc-step.done{border-color:var(--green);background:var(--lg);}
+.proc-step.error{border-color:#F7B5B5;background:var(--lr);}
+.proc-icon{width:28px;height:28px;border-radius:50%;border:2px solid var(--g200);display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-family:'DM Mono',monospace;color:var(--g400);flex-shrink:0;}
+.proc-step.active .proc-icon{border-color:var(--sky);color:var(--sky);animation:spin 0.8s linear infinite;}
+.proc-step.done .proc-icon{border-color:var(--green);background:var(--green);color:white;}
+.proc-step.error .proc-icon{border-color:var(--red);background:var(--red);color:white;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.proc-info h4{font-size:0.85rem;font-weight:500;}
+.proc-info p{font-size:0.72rem;color:var(--g400);margin-top:2px;font-family:'DM Mono',monospace;}
+.proc-step.active .proc-info h4{color:var(--sky);}
+.proc-step.done .proc-info h4{color:var(--green);}
+.result-box{border-radius:14px;padding:1.5rem;text-align:center;display:none;}
+.result-box.show{display:block;}
+.result-box.success{background:var(--lg);border:1px solid #9FE1CB;}
+.result-box.error{background:var(--lr);border:1px solid #F7B5B5;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-title">Traitement de votre demande</div>
+  <div class="card-sub">Référence : <span class="mono">{{ demande.reference }}</span></div>
+  <div id="steps">
+    <div class="proc-step active" id="s1"><div class="proc-icon">①</div><div class="proc-info"><h4>Réception de la demande (SC1)</h4><p>Enregistrement sur la blockchain...</p></div></div>
+    <div class="proc-step" id="s2"><div class="proc-icon">②</div><div class="proc-info"><h4>Interrogation de NaissanceChain (SC2)</h4><p>Vérification croisée du registre...</p></div></div>
+    <div class="proc-step" id="s3"><div class="proc-icon">③</div><div class="proc-info"><h4>Génération du document (SC3)</h4><p>Calcul hash SHA-256 + signature...</p></div></div>
+    <div class="proc-step" id="s4"><div class="proc-icon">④</div><div class="proc-info"><h4>Génération du QR code</h4><p>Encodage identifiant blockchain...</p></div></div>
+    <div class="proc-step" id="s5"><div class="proc-icon">⑤</div><div class="proc-info"><h4>Enregistrement sur le ledger</h4><p>Archivage permanent...</p></div></div>
+  </div>
+</div>
+<div class="result-box success" id="resultSuccess">
+  <div style="width:60px;height:60px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+    <svg width="28" height="28" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+  <h2 style="font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--navy);margin-bottom:0.5rem;">Document délivré !</h2>
+  <p style="color:var(--g600);font-size:0.9rem;margin-bottom:0.5rem;">Traité en <strong id="duree">—</strong> sans agent intermédiaire</p>
+  <p class="mono" id="refResult" style="margin-bottom:1.5rem;"></p>
+  <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+    <a href="#" id="btnTelecharger" class="btn btn-primary">Télécharger le PDF certifié</a>
+    <a href="{% url 'suivi' %}" class="btn btn-ghost">Voir mes demandes</a>
+  </div>
+</div>
+<div class="result-box error" id="resultError">
+  <div style="width:60px;height:60px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+    <svg width="28" height="28" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </div>
+  <h2 style="font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--red);margin-bottom:0.5rem;">Vérification échouée</h2>
+  <p style="color:var(--red);font-size:0.88rem;margin-bottom:1.5rem;" id="motifRejet">—</p>
+  <a href="{% url 'nouvelle_demande' %}" class="btn btn-ghost">← Corriger et resoumettre</a>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const REF = "{{ demande.reference }}";
+const AJAX_URL = "{% url 'traitement_ajax' demande.reference %}";
+const CSRF = "{{ csrf_token }}";
+
+function setStep(n, state) {
+  const el = document.getElementById('s'+n);
+  if (!el) return;
+  el.className = 'proc-step ' + state;
+}
+
+async function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+async function processer() {
+  setStep(1,'active'); await sleep(500); setStep(1,'done');
+  setStep(2,'active'); await sleep(700); setStep(2,'done');
+  setStep(3,'active');
+
+  const resp = await fetch(AJAX_URL, {
+    method:'POST',
+    headers:{'X-CSRFToken':CSRF,'Content-Type':'application/json'},
+    body:JSON.stringify({})
+  });
+  const data = await resp.json();
+
+  if (data.statut === 'rejete') {
+    setStep(3,'error'); setStep(4,'error'); setStep(5,'error');
+    document.getElementById('motifRejet').textContent = data.motif;
+    document.getElementById('resultError').classList.add('show');
+    return;
+  }
+
+  setStep(3,'done'); setStep(4,'active'); await sleep(400); setStep(4,'done');
+  setStep(5,'active'); await sleep(300); setStep(5,'done');
+
+  document.getElementById('duree').textContent = data.duree + 's';
+  document.getElementById('refResult').textContent = data.reference;
+  if (data.doc_url) document.getElementById('btnTelecharger').href = data.doc_url;
+  document.getElementById('resultSuccess').classList.add('show');
+}
+
+processer();
+</script>
+{% endblock %}

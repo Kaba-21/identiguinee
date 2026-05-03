@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Demande {{ demande.reference }} — IdentiGuinée{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-title">Demande {{ demande.reference }}</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+    <div><div class="sec-label">Informations</div>
+      <p><strong>Nom :</strong> {{ demande.nom }} {{ demande.prenom }}</p>
+      <p><strong>Document :</strong> {{ demande.get_type_document_display }}</p>
+      <p><strong>Naissance :</strong> {{ demande.date_naissance|date:"d/m/Y" }}, {{ demande.lieu_naissance }}</p>
+      <p><strong>N° Enregistrement :</strong> <span class="mono">{{ demande.numero_enregistrement }}</span></p>
+    </div>
+    <div><div class="sec-label">Statut</div>
+      {% if demande.statut == 'delivre' %}<span class="badge badge-green" style="font-size:0.9rem;padding:0.4rem 1rem;">✓ Délivré</span>
+      {% elif demande.statut == 'rejete' %}<span class="badge badge-red" style="font-size:0.9rem;padding:0.4rem 1rem;">✗ Rejeté</span>
+      {% else %}<span class="badge badge-amber">{{ demande.get_statut_display }}</span>{% endif %}
+      {% if demande.duree_traitement_sec %}<p style="font-size:0.82rem;color:var(--g400);margin-top:0.5rem;">Traité en {{ demande.duree_traitement_sec }}s</p>{% endif %}
+      {% if demande.motif_rejet %}<p style="color:var(--red);font-size:0.82rem;margin-top:0.5rem;">{{ demande.motif_rejet }}</p>{% endif %}
+    </div>
+  </div>
+  {% if doc %}
+  <div class="sec-label">Document certifié</div>
+  <div style="background:var(--lg);border:1px solid #9FE1CB;border-radius:12px;padding:1.25rem;margin-bottom:1rem;">
+    <p class="mono" style="color:var(--sky);margin-bottom:0.5rem;">{{ doc.hash_sha256|slice:":48" }}...</p>
+    <p style="font-size:0.78rem;color:var(--green);">Bloc #{{ doc.numero_bloc }} | Valide jusqu'au {{ doc.date_expiration|date:"d/m/Y" }}</p>
+  </div>
+  {% if doc.qr_code %}<img src="{{ doc.qr_code.url }}" style="width:100px;height:100px;border-radius:8px;margin-bottom:1rem;" alt="QR Code"/>{% endif %}
+  <div style="display:flex;gap:0.75rem;">
+    <a href="{% url 'telecharger' doc.reference %}" class="btn btn-primary">Télécharger PDF</a>
+    <a href="{% url 'verifier_document' doc.reference %}" class="btn btn-secondary">Vérifier authenticité</a>
+  </div>
+  {% endif %}
+</div>
+<a href="{% url 'suivi' %}" class="btn btn-ghost">← Retour au suivi</a>
+{% endblock %}

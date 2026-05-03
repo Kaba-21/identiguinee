@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block title %}NaissanceChain — Registre{% endblock %}
+{% block extra_css %}
+<style>
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;}
+.stat-card{background:white;border-radius:14px;border:1px solid var(--g200);padding:1.25rem;text-align:center;}
+.stat-val{font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--navy);}
+.stat-lbl{font-size:0.75rem;color:var(--g400);margin-top:4px;}
+.verify-box{background:white;border-radius:16px;border:1.5px solid var(--lb);padding:1.75rem;margin-bottom:2rem;box-shadow:0 0 30px rgba(24,95,165,0.08);}
+.verify-row{display:flex;gap:0.75rem;margin-bottom:1rem;}
+.verify-row input{flex:1;padding:0.65rem 0.9rem;border:1.5px solid var(--g200);border-radius:10px;font-family:'DM Mono',monospace;font-size:0.85rem;background:var(--g50);outline:none;}
+.verify-row input:focus{border-color:var(--sky);}
+.result-ok{background:var(--lg);border:1px solid #9FE1CB;border-radius:10px;padding:1rem;display:none;}
+.result-err{background:var(--lr);border:1px solid #F7B5B5;border-radius:10px;padding:1rem;display:none;}
+.log-entry{display:flex;gap:1rem;padding:0.4rem 0;border-bottom:1px solid var(--g100);font-family:'DM Mono',monospace;font-size:0.72rem;}
+.log-time{color:var(--g400);flex-shrink:0;}
+.log-sc{color:var(--sky);flex-shrink:0;min-width:35px;}
+.log-ok{color:var(--green);}
+.log-err{color:var(--red);}
+@media(max-width:640px){.stats-row{grid-template-columns:1fr 1fr;}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="stats-row">
+  <div class="stat-card"><div class="stat-val">{{ stats.total }}</div><div class="stat-lbl">Actes enregistrés</div></div>
+  <div class="stat-card"><div class="stat-val">{{ stats.verifications }}</div><div class="stat-lbl">Vérifications totales</div></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--green);">{{ stats.succes }}</div><div class="stat-lbl">Correspondances confirmées</div></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--red);">{{ stats.echecs }}</div><div class="stat-lbl">Rejets</div></div>
+</div>
+
+<div class="verify-box">
+  <div class="card-title" style="margin-bottom:0.3rem;">Vérification croisée — SC2</div>
+  <div class="card-sub">Interrogez NaissanceChain avec un numéro d'enregistrement</div>
+  <div class="verify-row">
+    <input type="text" id="numreg" placeholder="N° enregistrement (ex: GN-CNK-1995-00482)"/>
+    <input type="text" id="nom" placeholder="Nom"/>
+    <input type="text" id="prenom" placeholder="Prénom"/>
+    <button class="btn btn-primary" onclick="verifier()">Vérifier →</button>
+  </div>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+    {% for acte in actes %}
+    <button class="btn btn-ghost" style="font-size:0.75rem;padding:0.35rem 0.75rem;" onclick="preset('{{acte.numero_enregistrement}}','{{acte.nom}}','{{acte.prenom}}')">{{acte.numero_enregistrement}}</button>
+    {% endfor %}
+  </div>
+  <div class="result-ok" id="resOk">
+    <strong style="color:var(--green);">✓ Correspondance confirmée</strong>
+    <div id="resOkDetails" style="font-size:0.82rem;margin-top:0.5rem;color:var(--green);"></div>
+  </div>
+  <div class="result-err" id="resErr">
+    <strong style="color:var(--red);">✗ Vérification échouée</strong>
+    <p id="resErrMsg" style="font-size:0.82rem;margin-top:0.4rem;color:var(--red);"></p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Registre NaissanceChain</div>
+  <div class="card-sub">Actes de naissance enregistrés sur la blockchain</div>
+  <table>
+    <thead><tr><th>N° Enregistrement</th><th>Nom complet</th><th>Date de naissance</th><th>Lieu</th><th>Hash bloc</th></tr></thead>
+    <tbody>
+    {% for acte in actes %}
+    <tr>
+      <td class="mono">{{ acte.numero_enregistrement }}</td>
+      <td><strong>{{ acte.nom }}</strong> {{ acte.prenom }}</td>
+      <td style="color:var(--g400);">{{ acte.date_naissance|date:"d/m/Y" }}</td>
+      <td style="color:var(--g400);">{{ acte.lieu_naissance }}</td>
+      <td class="mono" style="font-size:0.72rem;">{{ acte.hash_bloc }} <span style="color:var(--g400);">#{{ acte.numero_bloc }}</span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <div class="card-title">Journal de vérification en temps réel</div>
+  <div id="logContainer">
+    {% for log in logs %}
+    <div class="log-entry">
+      <span class="log-time">{{ log.date_verification|date:"H:i:s" }}</span>
+      <span class="log-sc">SC2</span>
+      <span class="{% if log.statut == 'succes' %}log-ok{% else %}log-err{% endif %}">
+        {{ log.numero_enregistrement }} — {% if log.statut == 'succes' %}Correspondance confirmée{% else %}{{ log.motif_rejet|truncatechars:60 }}{% endif %}
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function preset(n,nom,prenom){ document.getElementById('numreg').value=n; document.getElementById('nom').value=nom; document.getElementById('prenom').value=prenom; }
+
+async function verifier(){
+  const numreg=document.getElementById('numreg').value.trim();
+  const nom=document.getElementById('nom').value.trim();
+  const prenom=document.getElementById('prenom').value.trim();
+  if(!numreg) return;
+  document.getElementById('resOk').style.display='none';
+  document.getElementById('resErr').style.display='none';
+  const resp = await fetch("{% url 'naissancechain_verifier' %}", {
+    method:'POST',
+    headers:{'X-CSRFToken':'{{ csrf_token }}','Content-Type':'application/json'},
+    body:JSON.stringify({numero_enregistrement:numreg,nom,prenom})
+  });
+  const data = await resp.json();
+  if(data.succes){
+    document.getElementById('resOkDetails').innerHTML=
+      `Nom: <strong>${data.acte.nom} ${data.acte.prenom}</strong> | Naissance: ${data.acte.date_naissance} | ${data.acte.lieu_naissance} | Bloc #${data.acte.numero_bloc} | Durée: ${data.duree_ms.toFixed(2)}ms`;
+    document.getElementById('resOk').style.display='block';
+  } else {
+    document.getElementById('resErrMsg').textContent=data.motif + ` (${data.duree_ms.toFixed(2)}ms)`;
+    document.getElementById('resErr').style.display='block';
+  }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>{% block title %}IdentiGuinée{% endblock %}</title>
+{% load static %}
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--navy:#042C53;--blue:#0C447C;--sky:#185FA5;--lb:#D6E8FA;--green:#1B7A5A;--lg:#D4EFE5;--amber:#B85C00;--red:#8B1A1A;--lr:#FAE0E0;--g50:#F8F9FB;--g100:#EFF1F5;--g200:#DDE1EA;--g400:#9AA3B2;--g600:#5A6478;--g800:#1E2535;--shadow:0 4px 16px rgba(4,44,83,0.10);}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--g50);color:var(--g800);min-height:100vh;}
+nav{background:var(--navy);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(0,0,0,0.18);}
+.nav-logo{font-family:'Playfair Display',serif;font-size:1.3rem;color:white;text-decoration:none;}
+.nav-logo span{color:#7EC8F4;}
+.nav-links{display:flex;gap:0.25rem;}
+.nav-link{padding:0.45rem 1rem;border-radius:8px;font-size:0.85rem;font-weight:500;color:rgba(255,255,255,0.65);text-decoration:none;transition:all 0.18s;}
+.nav-link:hover,.nav-link.active{background:rgba(255,255,255,0.1);color:white;}
+.main{max-width:960px;margin:0 auto;padding:2rem 1.5rem 4rem;}
+.card{background:white;border-radius:16px;border:1px solid var(--g200);padding:2rem;box-shadow:0 1px 3px rgba(4,44,83,0.06);margin-bottom:1.25rem;}
+.card-title{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--navy);margin-bottom:0.3rem;}
+.card-sub{font-size:0.85rem;color:var(--g400);margin-bottom:1.5rem;}
+.btn{padding:0.7rem 1.4rem;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.88rem;font-weight:500;cursor:pointer;border:none;transition:all 0.18s;display:inline-flex;align-items:center;gap:0.5rem;text-decoration:none;}
+.btn-primary{background:var(--sky);color:white;}
+.btn-primary:hover{background:var(--blue);transform:translateY(-1px);box-shadow:var(--shadow);}
+.btn-secondary{background:var(--lb);color:var(--sky);}
+.btn-secondary:hover{background:#C0DFFB;}
+.btn-ghost{background:transparent;color:var(--g600);border:1.5px solid var(--g200);}
+.btn-ghost:hover{background:var(--g100);}
+.btn-danger{background:var(--lr);color:var(--red);}
+.field{margin-bottom:1rem;}
+.field label{display:block;font-size:0.75rem;font-weight:600;color:var(--g600);margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.05em;}
+.field input,.field select,.field textarea{width:100%;padding:0.65rem 0.9rem;font-family:'DM Sans',sans-serif;font-size:0.88rem;border:1.5px solid var(--g200);border-radius:10px;background:var(--g50);color:var(--g800);outline:none;transition:border-color 0.18s;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--sky);background:white;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.badge{display:inline-block;font-size:0.72rem;font-weight:500;padding:0.2rem 0.65rem;border-radius:50px;}
+.badge-green{background:var(--lg);color:var(--green);}
+.badge-red{background:var(--lr);color:var(--red);}
+.badge-blue{background:var(--lb);color:var(--sky);}
+.badge-amber{background:#FAEEDA;color:var(--amber);}
+.badge-gray{background:var(--g100);color:var(--g400);}
+.alert{padding:0.85rem 1rem;border-radius:10px;font-size:0.85rem;margin-bottom:1.25rem;display:flex;align-items:flex-start;gap:0.6rem;}
+.alert-info{background:var(--lb);color:var(--blue);border:1px solid #B0D4F5;}
+.alert-success{background:var(--lg);color:var(--green);border:1px solid #9FE1CB;}
+.alert-error{background:var(--lr);color:var(--red);border:1px solid #F7B5B5;}
+.sec-label{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--sky);margin-bottom:0.75rem;padding-bottom:0.4rem;border-bottom:1px solid var(--lb);}
+table{width:100%;border-collapse:collapse;}
+th{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--g400);font-weight:500;padding:0.75rem 1rem;text-align:left;border-bottom:1px solid var(--g200);}
+td{font-size:0.85rem;padding:0.85rem 1rem;border-bottom:1px solid var(--g100);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--g50);}
+.mono{font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--sky);}
+@media(max-width:640px){.field-row{grid-template-columns:1fr;}nav{padding:0 1rem;}.main{padding:1.25rem 1rem 3rem;}}
+</style>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+<nav>
+  <a href="{% url 'accueil' %}" class="nav-logo">Identi<span>Guinée</span></a>
+  <div class="nav-links">
+    <a href="{% url 'accueil' %}" class="nav-link {% if request.resolver_match.url_name == 'accueil' %}active{% endif %}">Accueil</a>
+    <a href="{% url 'nouvelle_demande' %}" class="nav-link {% if request.resolver_match.url_name == 'nouvelle_demande' %}active{% endif %}">Demande</a>
+    <a href="{% url 'suivi' %}" class="nav-link {% if request.resolver_match.url_name == 'suivi' %}active{% endif %}">Suivi</a>
+    <a href="{% url 'documents' %}" class="nav-link {% if request.resolver_match.url_name == 'documents' %}active{% endif %}">Documents</a>
+    <a href="{% url 'naissancechain' %}" class="nav-link {% if request.resolver_match.url_name == 'naissancechain' %}active{% endif %}">NaissanceChain</a>
+  </div>
+</nav>
+<div class="main">
+{% if messages %}{% for m in messages %}<div class="alert alert-info">{{ m }}</div>{% endfor %}{% endif %}
+{% block content %}{% endblock %}
+</div>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

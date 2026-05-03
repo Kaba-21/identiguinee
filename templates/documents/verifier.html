@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Vérification — IdentiGuinée{% endblock %}
+{% block content %}
+<div class="card" style="text-align:center;">
+  {% if valide %}
+  <div style="width:64px;height:64px;border-radius:50%;background:var(--lg);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+    <svg width="28" height="28" fill="none" stroke="var(--green)" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+  <h2 style="font-family:'Playfair Display',serif;color:var(--green);margin-bottom:0.5rem;">Document authentique</h2>
+  <p class="mono" style="margin-bottom:1.5rem;">{{ doc.reference }}</p>
+  <div style="text-align:left;background:var(--g50);border-radius:12px;padding:1.25rem;margin-bottom:1.5rem;">
+    <p><strong>Titulaire :</strong> {{ doc.demande.nom }} {{ doc.demande.prenom }}</p>
+    <p><strong>Type :</strong> {{ doc.demande.get_type_document_display }}</p>
+    <p><strong>Délivré le :</strong> {{ doc.date_delivrance|date:"d/m/Y à H:i" }}</p>
+    <p><strong>Bloc :</strong> #{{ doc.numero_bloc }}</p>
+    <p><strong>Hash :</strong> <span class="mono" style="font-size:0.72rem;">{{ doc.hash_sha256|slice:":32" }}...</span></p>
+    <p><strong>Validité :</strong> {{ doc.date_expiration|date:"d/m/Y" }}</p>
+  </div>
+  <span class="badge badge-green" style="font-size:0.85rem;padding:0.4rem 1rem;">✓ Enregistré sur NaissanceChain</span>
+  {% else %}
+  <div style="width:64px;height:64px;border-radius:50%;background:var(--lr);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+    <svg width="28" height="28" fill="none" stroke="var(--red)" stroke-width="2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </div>
+  <h2 style="font-family:'Playfair Display',serif;color:var(--red);margin-bottom:0.5rem;">Document invalide ou introuvable</h2>
+  <p style="color:var(--red);margin-bottom:1.5rem;">La référence "{{ reference }}" n'est pas enregistrée dans IdentiGuinée.</p>
+  {% endif %}
+  <a href="{% url 'accueil' %}" class="btn btn-ghost">← Retour à l'accueil</a>
+</div>
+{% endblock %}

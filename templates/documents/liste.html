@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Documents certifiés — IdentiGuinée{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-title">Documents certifiés</div>
+  <div class="card-sub">Tous les documents générés et enregistrés sur la blockchain</div>
+  {% if docs %}
+  <table>
+    <thead><tr><th>Référence</th><th>Titulaire</th><th>Type</th><th>Date</th><th>Validité</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for doc in docs %}
+    <tr>
+      <td class="mono">{{ doc.reference }}</td>
+      <td>{{ doc.demande.nom }} {{ doc.demande.prenom }}</td>
+      <td style="font-size:0.82rem;">{{ doc.demande.get_type_document_display }}</td>
+      <td style="font-size:0.82rem;color:var(--g400);">{{ doc.date_delivrance|date:"d/m/Y H:i" }}</td>
+      <td style="font-size:0.82rem;color:var(--g400);">{{ doc.date_expiration|date:"d/m/Y" }}</td>
+      <td>
+        <div style="display:flex;gap:0.5rem;">
+          <a href="{% url 'telecharger' doc.reference %}" class="btn btn-secondary" style="padding:0.35rem 0.75rem;font-size:0.75rem;">PDF</a>
+          <a href="{% url 'verifier_document' doc.reference %}" class="btn btn-ghost" style="padding:0.35rem 0.75rem;font-size:0.75rem;">Vérifier</a>
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div style="text-align:center;padding:3rem 0;color:var(--g400);">
+    <p>Aucun document généré pour l'instant.</p>
+    <a href="{% url 'nouvelle_demande' %}" class="btn btn-primary" style="margin-top:1rem;">Faire une demande</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Nouvelle demande — IdentiGuinée{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-title">Nouvelle demande de document</div>
+  <div class="card-sub">Remplissez le formulaire — traitement automatique via blockchain</div>
+  <div class="alert alert-info">Vos informations seront vérifiées automatiquement dans NaissanceChain.</div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="field">
+      <label>Type de document</label>
+      <select name="type_document" required>
+        <option value="cni">Carte Nationale d'Identité</option>
+        <option value="passeport">Passeport Biométrique</option>
+        <option value="naissance">Acte de Naissance</option>
+        <option value="livret">Livret de Famille</option>
+        <option value="nationalite">Certificat de Nationalité</option>
+      </select>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Nom de famille *</label><input type="text" name="nom" placeholder="Ex: Diallo" required/></div>
+      <div class="field"><label>Prénom(s) *</label><input type="text" name="prenom" placeholder="Ex: Fatoumata" required/></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Date de naissance *</label><input type="date" name="date_naissance" required/></div>
+      <div class="field"><label>Lieu de naissance *</label><input type="text" name="lieu_naissance" placeholder="Ex: Conakry" required/></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Nom du père</label><input type="text" name="nom_pere" placeholder="Ex: Ibrahima Diallo"/></div>
+      <div class="field"><label>Nom de la mère</label><input type="text" name="nom_mere" placeholder="Ex: Kadiatou Bah"/></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>N° enregistrement de naissance *</label><input type="text" name="numero_enregistrement" placeholder="Ex: GN-CNK-1995-00482" required/></div>
+      <div class="field"><label>Téléphone</label><input type="tel" name="telephone" placeholder="Ex: +224 6XX XXX XXX"/></div>
+    </div>
+    <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+      <a href="{% url 'accueil' %}" class="btn btn-ghost">← Annuler</a>
+      <button type="submit" class="btn btn-primary" style="flex:1;justify-content:center;">Soumettre la demande via SC3</button>
+    </div>
+  </form>
+</div>
+<div class="card" style="background:var(--lb);border-color:#B0D4F5;">
+  <div class="sec-label">Données de test NaissanceChain</div>
+  <p style="font-size:0.82rem;color:var(--blue);margin-bottom:0.75rem;">Utilisez ces données pour tester la vérification croisée :</p>
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:0.75rem;">
+    {% for acte in test_actes %}
+    <div style="background:white;border-radius:10px;padding:0.85rem;cursor:pointer;border:1px solid var(--g200);" onclick="remplir('{{acte.nom}}','{{acte.prenom}}','{{acte.date_naissance}}','{{acte.lieu_naissance}}','{{acte.numero_enregistrement}}')">
+      <strong style="font-size:0.85rem;">{{acte.nom}} {{acte.prenom}}</strong>
+      <p style="font-size:0.75rem;color:var(--g400);margin-top:2px;font-family:'DM Mono',monospace;">{{acte.numero_enregistrement}}</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function remplir(nom,prenom,dob,lieu,numreg){
+  document.querySelector('[name=nom]').value=nom;
+  document.querySelector('[name=prenom]').value=prenom;
+  document.querySelector('[name=date_naissance]').value=dob;
+  document.querySelector('[name=lieu_naissance]').value=lieu;
+  document.querySelector('[name=numero_enregistrement]').value=numreg;
+}
+</script>
+{% endblock %}

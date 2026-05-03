@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}IdentiGuinée — Accueil{% endblock %}
+{% block extra_css %}
+<style>
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 60%,var(--sky) 100%);border-radius:20px;padding:3rem 2rem;text-align:center;margin-bottom:2rem;}
+.hero h1{font-family:'Playfair Display',serif;font-size:2.4rem;color:white;margin-bottom:0.6rem;}
+.hero p{color:rgba(255,255,255,0.75);font-size:1rem;max-width:480px;margin:0 auto 2rem;line-height:1.65;}
+.hero-badge{display:inline-block;background:rgba(255,255,255,0.12);color:#A8D8F4;font-size:0.78rem;padding:0.3rem 0.9rem;border-radius:50px;margin-bottom:1rem;}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem;}
+.stat-card{background:white;border-radius:14px;border:1px solid var(--g200);padding:1.25rem;text-align:center;}
+.stat-val{font-family:'Playfair Display',serif;font-size:2rem;color:var(--navy);}
+.stat-lbl{font-size:0.78rem;color:var(--g400);margin-top:4px;}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+.feature-card{background:white;border-radius:14px;border:1px solid var(--g200);padding:1.5rem;}
+.feature-icon{width:44px;height:44px;border-radius:10px;background:var(--lb);display:flex;align-items:center;justify-content:center;margin-bottom:0.85rem;}
+.feature-icon svg{width:22px;height:22px;stroke:var(--sky);fill:none;stroke-width:1.8;}
+.feature-card h3{font-size:0.95rem;font-weight:600;color:var(--navy);margin-bottom:0.4rem;}
+.feature-card p{font-size:0.82rem;color:var(--g600);line-height:1.5;}
+@media(max-width:640px){.stats-row,.features{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="hero">
+  <div class="hero-badge">MIABE Hackathon 2026 — Projet GN-02</div>
+  <h1>Votre identité, votre droit</h1>
+  <p>Obtenez vos documents officiels en moins de 2 minutes. Sans intermédiaire. Sans corruption.</p>
+  <a href="{% url 'nouvelle_demande' %}" class="btn btn-primary" style="font-size:1rem;padding:0.85rem 2rem;">Faire une demande →</a>
+</div>
+<div class="stats-row">
+  <div class="stat-card"><div class="stat-val">{{ stats.total_delivres }}</div><div class="stat-lbl">Documents délivrés</div></div>
+  <div class="stat-card"><div class="stat-val">~2min</div><div class="stat-lbl">Délai moyen</div></div>
+  <div class="stat-card"><div class="stat-val">100%</div><div class="stat-lbl">Automatisé</div></div>
+</div>
+<div class="sec-label">Comment ça fonctionne</div>
+<div class="features">
+  <div class="feature-card">
+    <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+    <h3>1. Soumettez votre demande</h3>
+    <p>Remplissez le formulaire en ligne avec vos informations et votre numéro d'enregistrement de naissance.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+    <h3>2. Vérification NaissanceChain</h3>
+    <p>Le smart contract SC2 croise vos données avec NaissanceChain, le registre officiel sur blockchain.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 10.5 16.5 14 13"/></svg></div>
+    <h3>3. Document certifié</h3>
+    <p>SC3 génère votre document avec signature cryptographique et QR code. Téléchargeable immédiatement.</p>
+  </div>
+</div>
+{% endblock %}
